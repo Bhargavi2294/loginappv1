@@ -1,12 +1,14 @@
 package com.example.loginapp
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.navigation.compose.*
 
 @Composable
 fun AppNavigation() {
 
     val navController = rememberNavController()
+
+    val vehicles = remember { mutableStateListOf<Vehicle>() }
 
     NavHost(
         navController = navController,
@@ -25,8 +27,12 @@ fun AppNavigation() {
 
         composable("dashboard") {
             DashboardScreen(
-                onVehicleClick = { vehicleName ->
-                    navController.navigate("details/$vehicleName")
+                vehicles = vehicles,
+                onAddVehicle = { name, km ->
+                    vehicles.add(Vehicle(name, km))
+                },
+                onVehicleClick = { vehicle ->
+                    navController.navigate("details/${vehicle.name}")
                 },
                 onLogout = {
                     navController.navigate("login") {
@@ -36,17 +42,19 @@ fun AppNavigation() {
             )
         }
 
-        composable("details/{vehicle}") { backStackEntry ->
+        composable("details/{vehicleName}") { backStackEntry ->
 
             val vehicleName =
-                backStackEntry.arguments?.getString("vehicle") ?: ""
+                backStackEntry.arguments?.getString("vehicleName") ?: ""
 
-            VehicleDetailScreen(
-                vehicleName = vehicleName,
-                onBack = {
-                    navController.popBackStack()
-                }
-            )
+            val vehicle = vehicles.find { it.name == vehicleName }
+
+            if (vehicle != null) {
+                VehicleDetailScreen(
+                    vehicle = vehicle,
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

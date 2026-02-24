@@ -13,11 +13,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import com.example.loginapp.Vehicle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VehicleDetailScreen(
-    vehicleName: String,
+    vehicle : Vehicle,
     onBack: () -> Unit
 ) {
 
@@ -25,7 +26,7 @@ fun VehicleDetailScreen(
 
     var selectedTab by remember { mutableStateOf(0) }
 
-    var currentOdometer by remember { mutableStateOf(1000) } // default start
+    var currentOdometer by remember { mutableStateOf(vehicle.currentKm) }
 
     var reserveReading by remember { mutableStateOf("") }
     var reserveRange by remember { mutableStateOf("") }
@@ -38,7 +39,7 @@ fun VehicleDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(vehicleName, fontWeight = FontWeight.Bold) },
+                title = { Text(vehicle.name , fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = { onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -120,7 +121,9 @@ fun VehicleDetailScreen(
 
                         resultReading = finalReading.toString()
 
+                        vehicle.currentKm = reserve
                         currentOdometer = reserve
+
 
                         Toast.makeText(context, "Updated Successfully", Toast.LENGTH_SHORT).show()
                     },
